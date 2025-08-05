@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>夫婦仲診断テスト</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: linear-gradient(135deg, #fff9f8 0%, #ffeef0 100%);
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(209, 123, 136, 0.1);
+      overflow: hidden;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #d17b88 0%, #c26775 100%);
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+    }
+    
+    .progress-bar {
+      background: #f0f0f0;
+      height: 8px;
+      margin: 20px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      background: linear-gradient(90deg, #d17b88, #c26775);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    .question-number {
+      background: #d17b88;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      margin-right: 10px;
+    }
+    
+    .option {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+    }
+    
+    .option:hover {
+      background: #f0f0f0;
+      transform: translateY(-1px);
+    }
+    
+    .option.selected {
+      background: #fff0f1;
+      border-color: #d17b88;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #d17b88 0%, #c26775 100%);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      padding: 15px 40px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 120px;
+      box-shadow: 0 4px 15px rgba(209, 123, 136, 0.3);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #c26775 0%, #b35662 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(209, 123, 136, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #666;
+      box-shadow: none;
+    }
+    
+    .btn-secondary:hover {
+      background: #e0e0e0;
+      color: #555;
+    }
+    
+    .advice-card {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 15px 0;
+      border-left: 4px solid #d17b88;
+    }
+
+    /* Preserve line breaks in advice text to improve readability */
+    .advice-card p {
+      white-space: pre-line;
+    }
+    
+    .video-link {
+      display: inline-block;
+      background: #e1306c;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      text-decoration: none;
+      margin: 5px 5px 5px 0;
+      transition: all 0.2s ease;
+      font-size: 14px;
+    }
+    
+    .video-link:hover {
+      background: #c13584;
+      text-decoration: none;
+      color: white;
+      transform: translateY(-1px);
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        margin: 10px;
+        border-radius: 10px;
+      }
+      .header {
+        padding: 20px 15px;
+      }
+    }
+  </style>
+</head>
+<body class="p-4">
+  <div class="container">
+    <div class="header">
+      <h1 class="text-3xl font-bold mb-2">夫婦仲診断テスト</h1>
+      <p class="text-lg opacity-90">あなたの夫婦関係をチェックしてみましょう</p>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="text-center text-gray-600 text-sm mt-2" id="progress-text">進捗 0/15</div>
+    
+    <div class="p-6">
+      <div id="question-container"></div>
+      
+      <div id="result" class="text-center" style="display:none;">
+        <h2 class="text-2xl font-bold text-pink-600 mb-4">🎉 診断結果</h2>
+        <div class="text-4xl font-bold text-pink-600 my-4" id="score"></div>
+        <div class="text-xl font-bold my-4 p-4 rounded-lg bg-pink-50" id="rank"></div>
+        <div class="text-lg my-4 text-gray-700" id="description"></div>
+        <div id="advice"></div>
+        <button class="btn-primary mt-6" style="background: linear-gradient(135deg, #8bc34a 0%, #7cb342 100%); box-shadow: 0 4px 15px rgba(139, 195, 74, 0.3);" onclick="restartQuiz()">
+          <i class="fas fa-redo mr-2"></i>もう一度診断する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      ['今日あった小さな出来事、どれくらい話してる？', ['毎日なんでも話してる', '楽しいことや悩みは話す', '話すけど、相手の反応次第', 'あまり話さない', '全然話さないし興味も持たれない']],
+      ['『泣きたいくらい辛い日』があったらどうする？', ['すぐに相手に話す', 'できるだけ話す', '迷った末に話す', 'ほとんど話せない', '話す気にもならない']],
+      ['会話のボリューム感覚、どれに近い？', ['深夜まで語り合う日もある', '食事中はいつも何か話してる', '必要な会話はある', '話すのは週に数回', 'ほぼ業務連絡のみ']],
+      ['話しかけたときのリアクションは？', ['笑顔で反応してくれる', '普通に返してくれる', '反応は薄め', '無反応なことも多い', '話しかけたら嫌な顔をされる']],
+      ['話しかけるときのあなたの気持ちは？', ['思ったことをすぐ話せる', '基本は気軽に話せる', '様子を見ながら話す', '少し勇気がいる', '話す前にかなり躊躇する']],
+      ['最近ふたりで盛り上がった話題は？', ['毎日いろんな話で笑ってる', '共通の趣味がある', '子どもや仕事の話が中心', '無理やり話をつくっている', '共通の話題がない']],
+      ['センシティブな話題（価値観の違い、性のこと、金銭など）について話し合うとき、どんな関係性ですか？', ['腹を割って何でも話せるし、議論もできる', '基本的には率直に話せる', '話せるけどどこか遠慮がある', 'なるべく触れたくないので避けがち', '話そうとすると険悪になる or 無視される']],
+      ['パートナーの帰宅が遅いときの気持ちは？', ['気にならない', '連絡があれば安心', 'ちょっとモヤモヤする', '疑ってしまう', 'イライラ or 不安']],
+      // 9問目：スマホへの関心度を測る質問に更新
+      ['パートナーのスマホが気になる？', ['全く気にならない', '基本的に気にしない', 'ちょっと気になることもある', 'つい見たくなってしまう', '見てしまったことがある／不安が強い']],
+      ['パートナーの家事育児参加は？', ['積極的', '言えばやってくれる', 'たまにはやってくれる', 'ほとんどしない', 'まったくしない']],
+      ['パートナーに「疲れた」と言える？', ['素直に言える', '基本は言える', 'たまに我慢', '反応が薄い', '言えない']],
+      ['洗い物が残っていたとき、パートナーは？', ['すぐやってくれる', '声をかけてくれる', '気づかないふり', '文句だけ言う', 'スルー']],
+      ['スキンシップ、どのくらいある？', ['毎日ある', '週に何度か', 'たまにある', 'ほとんどない', '何ヶ月もない']],
+      ['「好きだよ」って最近言われた？', ['よく言ってくれる', 'たまに言う', '態度でわかる', '今は言わない', '一度も言われてない']],
+      ['寝るときの距離は？', ['寄り添って寝る', '同じベッドで離れて', '同じ部屋で別布団', '別々の部屋', '物理的にも心理的にも遠い']]
+    ];
+
+    const categories = [
+      {
+        name: "感情の共有",
+        indexes: [0, 1, 2],
+        // 各動画タイトルとリンクのペアに変更しました。ここで設定したURLは個々のタイトルに飛びます。
+        videos: [
+          { title: "＼早く知りたかった／夫にイライラする正体", link: "https://www.instagram.com/p/DL97E9eBjU0/?locale=ja_JP" },
+          { title: "「これ」をしてたら離婚しました", link: "https://www.instagram.com/p/DLKhocqhxCK/?locale=ja_JP" }
+        ],
+        advice: {
+          critical: `最近、感情のやりとりがかなり減ってきているように感じているかもしれませんね。
+「話す気になれない」「どうせ伝わらない気がする」
+その想いの奥には、本当はわかってほしいという願いが隠れているのかもしれません。
+
+でも、それを口にするのがしんどい日も、ありますよね💦
+
+無理に会話を増やそうとするよりも
+まずは、「話したいことがない」のではなくて「話せる安心が少ないだけかも」と、自分の気持ちに気づいてみてください
+
+心の中に浮かんだことを、自分のためにひとことメモしてみたり、誰かに話せる形で整えておくだけでも、少しずつ気持ちが動いていくはずです😌
+「伝える」って、自分を信じてあげる練習でもあって自分の心の土台を築くことが実は夫婦関係を育てる近道なんです🌱
+苦しいときは、みっしー夫婦にDMしてくださいね💌`,
+          warning: `話すこと自体はできているけど、どこか“相手の反応しだい”だったり、「どうせ響かないかも」と思ってしまうときもあるかもしれません。
+
+その気持ちに気づけているあなたは、とても優しい感性の持ち主🫶
+まずは、「今日は疲れたな」「ちょっと寂しいかも」と、自分の感情を否定せず、声に出してみてください。
+
+感情を交わすことは相手にわかってもらうことじゃなくて、自分を置き去りにしないことなんです。
+短くても、自分の本音を少しずつ扱っていけたら、それが心のつながりの第一歩になりますよ。そして実は夫婦関係を育てる近道になります🌱`,
+          improvement: `楽しいことや悩みをシェアできる関係って、とても素敵ですよね✨
+でも、もしかすると「もう少し深く話したいな」と思っている時期かもしれません。
+
+「それでどんな気持ちだったの？」と自分の感情を少し深く言葉にしたり、
+「本当はこんなふうに感じてたんだよね」と、いつもは言わない部分まで丁寧に伝えてみることで、
+ふたりの心の距離がさらに近づいていくかもしれません。
+
+深く話すには、深く聴く姿勢も大切。
+ぜひお互いの気持ちに、そっと寄り添ってみてくださいね🌱`,
+          good: `日々の出来事を気軽に話し合えたり、
+辛いことがあれば自然と打ち明けられる
+そんな関係は、まさに「感情のキャッチボール」ができている状態です✨
+
+それは、きっとおふたりが、
+「話すこと」「聴くこと」の両方を丁寧に大切にしてきたからこそ。
+
+このあたたかな関係をこれからも続けていくために、
+小さな喜びや違和感にも気づける感性を、これからも育んでいけたら素敵ですね。
+お互いの感情に優しく耳を傾けられるって、本当に尊いことです❤️`
+        }
+      },
+      {
+        name: "コミュニケーション",
+        indexes: [3, 4, 5],
+        videos: [
+          { title: "ケンカした…無言の夫がしてたこと", link: "https://www.instagram.com/p/DK4izwOTSRj/?locale=ja_JP" },
+          // 2つ目のおすすめ動画を更新
+          { title: "＼勝ったのに・・・／モヤモヤする理由", link: "https://www.instagram.com/p/DMVF59hBSeI/?locale=ja_JP" }
+        ],
+        advice: {
+          critical: `反応が薄かったり、無反応だったりすると、つい「私ってどうでもいいのかな…」と感じてしまいますよね。
+でもまずは、相手の反応に振り回されすぎず、自分の心を守ってあげることを一番に考えてほしいんです。
+
+「おはよう」「おつかれさま」といったやさしい言葉をかけるとき、たとえ返事がなくても、それを言えた自分を「えらいね」って褒めてみてくださいね🌼
+
+関係を変えるための第一歩は、「ちゃんと気持ちを届けようとした自分を認めること」。
+そこから、少しずつ会話のぬくもりが戻ってきます🌱`,
+          warning: `会話はあるけれど、「なんとなく通じ合ってない気がするな…」って感じること、ありますよね。
+でも、そうやって自分の不安にちゃんと気づいてあげられることって、実はすごく大切なことなんです。
+
+夫婦が仲良くい続けるために必要なのは、相手の反応に一喜一憂することではなく、
+まずは“自分の気持ち”に気づいて、丁寧に扱ってあげること🌼
+
+たとえば、「今ちょっとさみしいかも」「ちゃんと伝わってるのかな」っていう感情を、
+自分の中で言葉にしてあげることが、心の土台を整える第一歩です。
+
+その小さな気づきが、ふたりの心の距離を少しずつ縮めていってくれます。
+そして結果的に、あたたかくて安心できる夫婦関係を育てていく土台になるんです🌱`,
+          improvement: `気軽に話せる関係って、それだけで安心感がありますよね。
+でももし「最近なんとなく盛り上がらないな…」って感じることがあった時は
+
+「盛り上げなきゃ」と頑張ることよりも
+今の自分の気持ちに、少しだけ意識を向けてみてほしいんです。
+
+たとえば、「最近これにハマっててさ」とか、「この前こんな景色に癒されたんだ〜」みたいな話は、心に余裕があるときに自然と出てくるもの。
+
+だから、まずは少しだけ、自分の心を満たす時間を持ってみてください。
+その小さなゆとりが、ふたりの会話にもあたたかさや新しさを運んできてくれます🫶`,
+          good: `おたがいに笑顔で話せて、思ったことを自然に伝え合える関係
+それって、本当に大切に育ててきた証だと思います🥹💓
+
+もちろん、うまくいっているのは、あなたが日々、自分の心を整えながら、
+「ちゃんと聴こう」「やさしく話そう」と思える余裕を持とうとしているからこそ。
+でも、きっと
+ときには疲れていたり、余裕がないときだってある。
+それでも「大事にしたい」「ちゃんと向き合いたい」と思ってきた、
+あなたの選択や覚悟そのものが、この関係を支えてきたんです。
+
+これからも、おふたりのペースで、言葉を重ねながら
+あたたかくて、心地いい関係を育んでいけますように💐`
+        }
+      },
+      {
+        name: "信頼と安心感",
+        indexes: [6, 7, 8],
+        videos: [
+          { title: "夫と連絡がとれません", link: "https://www.instagram.com/p/DLckPbMhzxO/?locale=ja_JP" },
+          { title: "＼やっと気づいた／夫が笑わない理由", link: "https://www.instagram.com/p/DLmwwRtBh6-/?locale=ja_JP" }
+        ],
+        advice: {
+          critical: `心のどこかで、相手を疑ってしまう自分がいる・・・
+それって、とても苦しいですよね💦
+でも、それは「あなたが悪い」わけでも、「相手が100％悪い」と言い切れることではありません。
+
+本当は、安心したいでも
+ちゃんと信じたくても、でも怖い。
+そんな気持ちが入り混じって、信頼の土台がぐらぐらしている状態かもしれません。
+
+まずは「不安を消す」よりも、「その不安を一人で抱えない」ことが大切です。
+「本当は、ちょっと寂しかった」「少し不安だった」と、感情を責めずに言葉にしてみることが、
+ふたりの関係を構築する第一歩になります🌱
+
+どうか、自分の心を守ることを最優先にしてくださいね。
+そして、苦しいとき、必要なときはみっしー夫婦に連絡してくださいね💌`,
+          warning: `なんとなく、「全部を信じ切れてるわけじゃないな」と思うこと、あるかもしれませんね。
+でもその気づきこそが、ちゃんと向き合おうとしている証拠でもあります
+
+大切なのは、不安を我慢したり、ひとりで飲み込もうとしないでくださいね
+たとえば、「最近あまり話せてないな」と感じたら、
+「ちょっと寂しかった」と、責めずに伝えてみてください。
+
+信頼って完璧な安心感じゃなくて、
+「不安もあるけど、それでも話せる」っていう小さな積み重ねなんですよね🌱`,
+          improvement: `基本的には信頼関係が築けていて、不安なことがあっても会話で解消できている――
+そんな状態かもしれませんね。
+
+でも、時々ふと「これって聞いてもいいのかな？」「ちょっと気になるけど言えないな」って思うときもあるのではないでしょうか。
+
+そんなときは、「ちょっと気になっただけなんだけど…」と、気軽に聞ける雰囲気づくりが大切です。
+信頼は疑わないことじゃなく、“疑いをきちんと扱えること”から育っていきます🌱
+
+ちょっとした報告、ちょっとした共感。
+そういう日々の「透明さ」が、ふたりの安心感をもっと強くしてくれると思いますよ🫶`,
+          good: `相手を信頼できていて、不安や疑いが日常の中にほとんどない
+とても安定した関係が築けているのですね✨
+
+それは、きっとふたりの間で「何でも話せる空気」や「聞いたらちゃんと返ってくる安心感」があるからこそ。
+
+この信頼関係を続けていくために、
+「ありがとう」「話してくれて嬉しいよ」っていう気持ちを、これからもこまめに伝えていけたら素敵ですね✨
+
+信頼は積み上げるものでもあり 守っていくもの
+今の安心感を、これからもおふたりらしく育てていけますように💐`
+        }
+      },
+      {
+        name: "日常の協力",
+        indexes: [9, 10, 11],
+        videos: [
+          { title: "たったひとつ手放す幸せ", link: "https://www.instagram.com/p/DK19qCjzDws/?locale=ja_JP" },
+          { title: "＼結論／家に居るのがツラいです", link: "https://www.instagram.com/p/DLr8ikXBv3E/?locale=ja_JP" }
+        ],
+        advice: {
+          critical: `家事や育児、気づけばいつも自分ひとりで背負っている。
+「どうして私ばっかり…？」と感じてしまうのも、無理はありませんよね💦
+
+でもきっと、本当は責めたいんじゃなくて、
+「少しでいいから気づいてほしい」「一緒にやってくれたら嬉しい」
+そんな小さな願いを、心の中にしまい込んできたのかもしれません。
+
+もしかすると、「ちゃんとしなきゃ」「迷惑かけちゃダメだ」っていう思い込みが、
+自分でも気づかないうちに、手放せずにいるのかもしれませんね。
+
+それはもしかしたら、過去の傷ついた経験や、思考のクセからきている感情かもしれません。
+
+まずは、「しんどい」と思っている今の自分を、優しく認めてあげてください。
+
+自分の本当の気持ちに気づくことが、夫婦関係を育てていく近道🌱
+あなたが一人でがんばらなくてもいい日常に、少しずつ近づいていけますように🫶`,
+          warning: `たまにはやってくれるし、言えばやってくれる。
+でも、「なんで私から言わなきゃ伝わらないの？」って、モヤモヤするときもありますよね💦
+
+でもそれって、“もっと分かり合いたい”という気持ちがあるからこその葛藤なんです。
+
+「今日ちょっと疲れててさ」とか、「〇〇してくれると助かるんだけどな」って、
+責めずにお願いするスタンスを持ちながら、自分の気持ちも丁寧に扱ってみてください。
+
+日々の小さな“ありがとう”と“お願い”が、お互いを動かす原動力になるはずです🫶`,
+          improvement: `頼めばやってくれるし、時には声をかけてくれる。
+でも、自分から言わないと気づいてもらえなかったり、「言う前に気づいてくれたらな…」って思う瞬間もあるかもしれません。
+
+そう感じるのは、あなたが周りに気を配ってる人だからこそ😌
+
+「気づいてほしい」という期待を全部抱え込まなくても、
+「これって分担したいんだけど、どう思う？」って、ふたりで考える形にしてみると、もっと楽になれるかもしれません。
+
+家族ってチームそんな感覚をおたがいに持てたら、もっと柔らかい関係が築けそうですね🫶`,
+          good: `日々の家事や育児を、自然と分担し合えていて、
+「疲れた」と言える安心感もある
+そんな関係を築けていること、本当に素敵です✨
+
+きっとそこには、相手を思いやる気持ちと、ちゃんと感謝し合う姿勢があるからこそ😌
+
+この協力関係を続けていくためにも、
+「ありがとう」「助かったよ」「嬉しかった」っていうひと言を、これからも大切にできたら最強のパートナーですね✨
+
+気づき合う関係があるだけで、日常はぐっと穏やかになりますよね💐`
+        }
+      },
+      {
+        // 「スキンシップ・愛情表現」カテゴリー。動画リンクを追加し、名称も変更しました。
+        name: "スキンシップ・愛情表現",
+        indexes: [12, 13, 14],
+        videos: [
+          { title: "＼愛されてない・・・？／無口な夫が変わった理由", link: "https://www.instagram.com/p/DMcwp6CBzQ1/?locale=ja_JP" }
+        ],
+        advice: {
+          critical: `スキンシップや「好き」の言葉が、もう長い間なくなっている…。
+心の距離まで遠くなったようで、さみしさを感じている人もいれば、
+逆に「今は正直、近づかれるのがしんどい」という気持ちの人もいるかもしれません。
+
+でも、これは「いきなりスキンシップを増やせば解決」なんて、単純な話ではありません。
+なぜなら、これは 相手あってのことだから。
+
+女性にとっては日常からが前戯。
+日常の中の優しさが積み重なって、
+やっと心も体も触れ合える準備ができていくんです。
+
+まずは、自分の心の声
+自分が本当はどう感じているのかを知ることが第一歩です。
+
+そして、その想いを相手を責める言葉ではなく、未来を話す言葉 に変えて伝えてみましょう。
+
+「こうしてくれたら嬉しいな」
+「こんなふたりでいたいね」
+そんな言葉なら、聞く相手の心も少しずつ開いていくはず。
+
+大切なのは、相手を無理に変えようとしないこと。
+変えようとすればするほど、自分が苦しくなってしまいます💦
+
+まずは 自分の気持ちを大切に扱うこと。
+それが、愛情表現を取り戻し、
+これからの夫婦関係を少しずつ育てていくいちばんの近道なんです🫶`,
+          warning: `スキンシップや「好き」の言葉はあるけれど、ちょっと少ないな…と感じるときがありますよね。
+でもそれは、「まだ大切にしたい」という心のサイン でもあります。
+
+一方で、「今はなんだか触れ合うのがしんどい」という気持ちを抱えていることもあるかもしれません。
+
+大事なのは、
+「自分は今どう感じているんだろう？」 と立ち止まって考えてみること。
+
+「もっと増やしたい」「今は少し距離を取りたい」
+その気持ちを素直に受け止めて、少しずつ言葉にしてみてください。
+
+素直なやり取りが、愛情の橋をかけてくれます🌈`,
+          improvement: `日常的にスキンシップや「好き」の言葉はある。
+でも、「もっと自然に、もっと豊かにできるといいな」 と思うこともあるかもしれません。
+
+また、「相手は求めてるけど、自分は今ちょっと距離を置きたい」という気持ちが出てくることもありますよね。
+
+そういうときは、
+「本当はこうしてみたい」「今はこうしてほしい」 と、
+未来を語る言葉で伝えてみてください。
+
+たとえば、「最近こんなことをしてもらえて嬉しかった」「こんなふうに過ごせたらいいな」。
+そうやって リクエストとして伝えること が、ふたりの愛情表現をもっとやさしく、そして自由にしていきます🌱`,
+          good: `毎日のようにスキンシップがあったり、
+「好きだよ」と自然に言い合える関係
+本当に素敵です😍
+
+でも、愛情表現は当たり前じゃなくて
+そこには、お二人がお互いを思いやりながら言葉や触れ合いを積み重ねてきた努力があってこそ
+
+ときには「今日はちょっと疲れてるからそっとしてほしい」と思う日があってもいいし、
+「今日はぎゅっとしたいな」と思う日があると思います。
+
+その 正直な気持ちを言い合える関係 こそが、
+これからもスキンシップや愛情を長く続けていく土台になります🌱
+
+「ありがとう」「大好き」「助かったよ」
+そんな言葉を、これからも惜しまず届けていきながらこれからも夫婦関係を育てていけますように💐`
+        }
+      }
+    ];
+
+    let currentQuestion = 0;
+    let scores = [];
+    const totalQuestions = questions.length;
+
+    function updateProgress() {
+      const progress = (currentQuestion / totalQuestions) * 100;
+      document.getElementById('progress-fill').style.width = progress + '%';
+      document.getElementById('progress-text').textContent = `進捗 ${currentQuestion}/${totalQuestions}`;
+    }
+
+    function showQuestion() {
+      if (currentQuestion >= questions.length) {
+        return showResult();
+      }
+
+      const [questionText, options] = questions[currentQuestion];
+      const container = document.getElementById("question-container");
+      
+      let html = `
+        <div class='mb-8'>
+          <p class="text-xl font-bold text-pink-600 mb-6">
+            <span class="question-number">${currentQuestion + 1}</span>${questionText}
+          </p>
+          <div class="space-y-3">
+      `;
+      
+      options.forEach((option, index) => {
+        html += `
+          <label class="option block cursor-pointer" onclick="selectOption(this)">
+            <input type="radio" name="q" value="${5 - index}" class="mr-3"> ${option}
+          </label>
+        `;
+      });
+      
+      html += `
+          </div>
+        </div>
+        <div class="text-center space-x-4">
+      `;
+      
+      if (currentQuestion > 0) {
+        html += `<button class="btn-primary btn-secondary" onclick="previousQuestion()"><i class="fas fa-arrow-left mr-2"></i>戻る</button>`;
+      }
+      
+      html += `
+          <button class="btn-primary" onclick="submitAnswer()">次へ<i class="fas fa-arrow-right ml-2"></i></button>
+        </div>
+      `;
+      
+      container.innerHTML = html;
+      updateProgress();
+    }
+
+    function selectOption(element) {
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      element.classList.add('selected');
+      element.querySelector('input[type="radio"]').checked = true;
+    }
+
+    function submitAnswer() {
+      const selected = document.querySelector('input[name="q"]:checked');
+      if (!selected) {
+        alert("選択肢を選んでください。");
+        return;
+      }
+      
+      scores[currentQuestion] = parseInt(selected.value);
+      currentQuestion++;
+      showQuestion();
+    }
+
+    function previousQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion();
+      }
+    }
+
+    function showResult() {
+      const total = scores.reduce((a, b) => a + b, 0);
+      let rank, type, description;
+      
+      if (total >= 68) {
+        rank = "🟢ランクS：超仲良し夫婦";
+        type = "【信頼満タン夫婦】";
+        description = "理想的な支え合い。人に誇れる関係です。";
+      } else if (total >= 55) {
+        rank = "🟢ランクA：仲良し夫婦";
+        type = "【安定ほっこり夫婦】";
+        description = "基本良好、マンネリに注意。";
+      } else if (total >= 40) {
+        rank = "🟡ランクB：ちょっと不安夫婦";
+        type = "【すれ違い予備軍】";
+        description = "対話の減少に要注意。";
+      } else if (total >= 25) {
+        rank = "🔴ランクC：要注意夫婦";
+        type = "【遠慮と我慢の夫婦】";
+        description = "会話・信頼に課題あり。";
+      } else {
+        rank = "🔴ランクD：危機的夫婦";
+        type = "【限界サイン夫婦】";
+        description = "信頼も感情共有も喪失寸前。";
+      }
+
+      document.getElementById("result").style.display = "block";
+      document.getElementById("question-container").style.display = "none";
+      // Show the score as "current/max点" to make it clear that the maximum possible score is not 100
+      const maxScore = questions.length * 5; // each question is worth up to 5 points
+      document.getElementById("score").textContent = `${total}/${maxScore}点`;
+      document.getElementById("rank").textContent = `${rank} ${type}`;
+      document.getElementById("description").textContent = description;
+      
+      let adviceHtml = "";
+      categories.forEach((category, categoryIndex) => {
+        const categorySum = category.indexes.reduce((acc, idx) => acc + scores[idx], 0);
+        const categoryAverage = categorySum / category.indexes.length;
+        
+        let adviceText = "";
+        let levelIcon = "";
+        
+        if (categoryAverage <= 2.0) {
+          adviceText = category.advice.critical;
+          levelIcon = "🔴";
+        } else if (categoryAverage <= 3.0) {
+          adviceText = category.advice.warning;
+          levelIcon = "🟡";
+        } else if (categoryAverage <= 3.5) {
+          adviceText = category.advice.improvement;
+          levelIcon = "🟠";
+        } else {
+          adviceText = category.advice.good;
+          levelIcon = "🟢";
+        }
+        
+        if (categoryAverage <= 3.5) {
+          adviceHtml += `
+            <div class="advice-card">
+              <h3 class="font-bold text-lg text-pink-600 mb-3">${levelIcon} ${category.name}</h3>
+              <p class="text-gray-700 leading-relaxed mb-3">${adviceText}</p>
+          `;
+          
+          // すべてのカテゴリーで動画リンクを表示
+          if (category.videos) {
+            adviceHtml += `<div class="mt-4">`;
+            adviceHtml += `<p class="text-sm font-semibold text-gray-600 mb-2"><i class="fab fa-instagram mr-2"></i>おすすめ動画:</p>`;
+            // Support both string arrays and objects with title/link for backwards compatibility
+            category.videos.forEach(video => {
+              let title, link;
+              if (typeof video === 'string') {
+                // If only a title string is provided, default link goes to the account page
+                title = video;
+                link = "https://www.instagram.com/missyfufu_nakayoshi_life";
+              } else {
+                title = video.title;
+                link = video.link || "https://www.instagram.com/missyfufu_nakayoshi_life";
+              }
+              adviceHtml += `<a href="${link}" target="_blank" class="video-link"><i class="fas fa-play mr-1"></i>${title}</a>`;
+            });
+            adviceHtml += `</div>`;
+          }
+          
+          adviceHtml += `</div>`;
+        }
+      });
+      
+      if (!adviceHtml) {
+        adviceHtml = `
+          <div class="advice-card">
+            <h3 class="font-bold text-lg text-green-600 mb-3">🟢 素晴らしい関係です！</h3>
+            <p class="text-gray-700 leading-relaxed">全てのカテゴリーで良好な関係が築けています。現在の素晴らしい関係を維持し、さらに深めていけるよう、お互いを大切にし続けてください。</p>
+          </div>
+        `;
+      }
+      
+      document.getElementById("advice").innerHTML = adviceHtml;
+      document.getElementById('progress-fill').style.width = '100%';
+      document.getElementById('progress-text').textContent = '完了！';
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      scores = [];
+      document.getElementById("result").style.display = "none";
+      document.getElementById("question-container").style.display = "block";
+      showQuestion();
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDiUtNvGTfZTq01Ot8U8w1KMG8fEuuIftlp3Ead5RpaX1e1kVag1s0VMzA63gb0u4eRJBKmswH5SG3PJRzZ2xm0JcoYyjKB5j7enWo4VYcDLuuWcnbVpLdCOigInZ5g%2FxsI6kkCeH%2Fq%2FUsruDIpzgozGKlkjYwsthY70a2aZP38YOXRYI86HVaJf2ResE7pGvadtLYy%2BqsNoeXfcWN4KGf5H%2FF9Z1NmDE%2Bl3NAxgbd2tb%2FhwLU%2B5KDQwzKpsjFjXlufm1f9fReRXAlHmRTTKqDkSoGJJaCZ2mICVWe2NSXewCYDeMDWDPdB5wPj5vBhpvqpUu31q2tGysaKAeUw0Qf1ssV6if%2BQfZe9WXYdxyssg5Q05X92WWsYNWX7Qt0b11V%2F2tO1BZfY3FS3lCvDd5pvAj3q5Fh3N%2B7iUQKmO%2BxVoDxtzRy39gGjtddRQiu6J0dGNVPd8tF8mjcz%2FgnU171y3x7FUWmpQBcr8MRq3YsKlDLZCHWBE0rBeB08NsDquMnQ%3D%3D";
+        window.__genspark_locale = "ja-JP";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDiUtNvGTfZTq01Ot8U8w1KMG8fEuuIftlp3Ead5RpaX1e1kVag1s0VMzA63gb0u4eRJBKmswH5SG3PJRzZ2xm0JcoYyjKB5j7enWo4VYcDLuuWcnbVpLdCOigInZ5g/xsI6kkCeH/q/UsruDIpzgozGKlkjYwsthY70a2aZP38YOXRYI86HVaJf2ResE7pGvadtLYy+qsNoeXfcWN4KGf5H/F9Z1NmDE+l3NAxgbd2tb/hwLU+5KDQwzKpsjFjXlufm1f9fReRXAlHmRTTKqDkSoGJJaCZ2mICVWe2NSXewCYDeMDWDPdB5wPj5vBhpvqpUu31q2tGysaKAeUw0Qf1ssV6if+QfZe9WXYdxyssg5Q05X92WWsYNWX7Qt0b11V/2tO1BZfY3FS3lCvDd5pvAj3q5Fh3N+7iUQKmO+xVoDxtzRy39gGjtddRQiu6J0dGNVPd8tF8mjcz/gnU171y3x7FUWmpQBcr8MRq3YsKlDLZCHWBE0rBeB08NsDquMnQ==";
+    </script>
+    
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    
